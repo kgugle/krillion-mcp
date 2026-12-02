@@ -1,0 +1,221 @@
+[
+  {
+    "name": "get_status",
+    "description": "Show local coverage, sync outcomes and credential availability; never reveal tokens.",
+    "inputSchema": {
+      "properties": {},
+      "title": "get_statusArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "JsonValue": {}
+      },
+      "properties": {
+        "authentication": {
+          "title": "Authentication",
+          "type": "string"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "last_run": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Run"
+        },
+        "collections": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Collections",
+          "type": "array"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "authentication",
+        "schema_version",
+        "last_run",
+        "collections",
+        "counts"
+      ],
+      "title": "StatusResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "sync_history",
+    "description": "Read Krillion history, today's friends and popularity into local snapshots. Optionally fetch up to five missing answer sets for owned, completed archive/pack games. No purchases or upstream writes. Partial failures are explicit.",
+    "inputSchema": {
+      "properties": {
+        "include_answers": {
+          "default": true,
+          "title": "Include Answers",
+          "type": "boolean"
+        }
+      },
+      "title": "sync_historyArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "integer"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "collections": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Collections",
+          "type": "object"
+        }
+      },
+      "required": [
+        "run_id",
+        "status",
+        "collections"
+      ],
+      "title": "SyncResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "query_history",
+    "description": "Execute one bounded, read-only SQLite query over local modeled data. Use ? parameters. Supports joins, aggregates and window functions. Maximum 2 seconds/2M VM steps, 1000 rows and 128 KiB; truncation is explicit. Raw blobs, writes, file/network access and extensions are unavailable.",
+    "inputSchema": {
+      "properties": {
+        "sql": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Sql",
+          "type": "string"
+        },
+        "parameters": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameters"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sql"
+      ],
+      "title": "query_historyArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "JsonValue": {}
+      },
+      "properties": {
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "row_count": {
+          "title": "Row Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "truncated",
+        "row_count"
+      ],
+      "title": "QueryResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  }
+]

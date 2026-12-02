@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "krillion": {
+      "command": "uv",
+      "args": ["run", "--frozen", "--directory", "/absolute/path/to/krillion-mcp", "krillion-mcp", "serve"]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kgugle/krillion-mcp",
+  "description": "Local Krillion history, friends, and answer analytics. Unofficial personal project.",
+  "repository": {"url": "https://github.com/kgugle/krillion-mcp", "source": "github"},
+  "version": "0.1.0",
+  "packages": [{
+    "registryType": "pypi", "identifier": "krillion-mcp", "version": "0.1.0",
+    "runtimeHint": "uvx", "transport": {"type": "stdio"},
+    "packageArguments": [{"type": "positional", "value": "serve"}]
+  }]
+}
