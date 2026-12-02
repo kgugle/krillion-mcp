@@ -15,6 +15,8 @@ Reviewed 2026-12-02. Sources are public first-party pages and JavaScript referen
 
 The client checks seven tiers and a matching total, and optionally seven prompts or seven rich result objects (`promptId`, `promptText`, `rawAnswer`, `answer`, `tier`, `score`, optional `displayAnswer`, `quip`). Its merge chooses highest score, then a deterministic richer-record tie break. We mirror record identity and preserve what the server actually returns; we do not re-run its merge or manufacture attempt history. Client tier points: miss 0, plankton 10, tooclever 15, schooler 30, rare 60, deepcut 85, krillion 100.
 
+Reveal rounds are joined to completed prompts using trimmed/lowercased text, matching the first-party client; array order is not a round identity. Ambiguous or mismatched sheets are retained raw without creating catalog rows.
+
 The client source establishes ET dates with epoch 2026-07-16. Archive entries precede today. Friends usernames may change every 30 days. Their full histories and email addresses are private, but displayed daily answers and round scores suffice for local comparisons. We only retain data the authenticated GET returns.
 
 ## Authentication

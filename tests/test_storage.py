@@ -198,7 +198,7 @@ def test_catalog_secret_redacted_in_raw_and_normalized_extra_fields(store):
         "rounds": [
             {
                 "round": i,
-                "text": "Synthetic",
+                "text": f"Synthetic prompt {i + 1}",
                 "answers": [
                     {"answer": "Example", "tier": "rare", "access_token": "SHOULD_NOT_PERSIST"}
                 ],
@@ -232,3 +232,34 @@ def test_query_output_budget_is_explicit(store):
     )
     assert result["truncated"]
     assert 0 < len(result["rows"]) < 100
+
+
+def test_catalog_matches_prompt_identity_not_response_array_order(store):
+    ingest_history(store)
+    catalog = {
+        "rounds": [
+            {
+                "round": f"p{i}",
+                "text": f" Synthetic PROMPT {i} ",
+                "answers": [{"answer": f"Gem {i}", "tier": "krillion"}],
+            }
+            for i in reversed(range(1, 8))
+        ]
+    }
+    store.ingest(store.start_run(), "reveal", "/reveal", json.dumps(catalog).encode(), game_id=1)
+    result = store.query(
+        "SELECT a.round_number,x.canonical_answer,x.source_pointer FROM answer_sets a JOIN accepted_answers x USING(answer_set_id) ORDER BY a.round_number",
+        [],
+    )["rows"]
+    assert result[0] == [1, "Gem 1", "/rounds/6/answers/0"]
+    assert result[-1] == [7, "Gem 7", "/rounds/0/answers/0"]
+
+
+def test_mismatched_catalog_retained_without_misassigned_answers(store):
+    ingest_history(store)
+    catalog = {"rounds": [{"round": i, "text": f"Unrelated {i}", "answers": []} for i in range(7)]}
+    with pytest.raises(KrillionError, match="contract_changed_raw_retained"):
+        store.ingest(
+            store.start_run(), "reveal", "/reveal", json.dumps(catalog).encode(), game_id=1
+        )
+    assert store.query("SELECT count(*) FROM answer_sets", [])["rows"] == [[0]]

@@ -421,11 +421,28 @@ class Store:
         db.executemany("INSERT INTO answer_popularity VALUES (?,?,?,?,?,?)", rows)
 
     def _catalog(self, db: sqlite3.Connection, oid: int, catalog: Catalog, gid: int) -> None:
-        for rn, r in enumerate(catalog.rounds, 1):
-            self._round(db, oid, gid, rn, r.text, str(r.round), f"/rounds/{rn - 1}")
+        # The first-party client joins reveals by trimmed/lowercased prompt text,
+        # not array position. Never attach an out-of-order sheet to the wrong round.
+        known = db.execute(
+            "SELECT v.round_number,v.prompt_text FROM round_versions v "
+            "JOIN current_self_results c ON c.observation_id=v.observation_id AND c.game_id=v.game_id "
+            "WHERE v.game_id=?",
+            (gid,),
+        ).fetchall()
+        mapping = {
+            row["prompt_text"].strip().lower(): row["round_number"]
+            for row in known
+            if row["prompt_text"] is not None
+        }
+        incoming = [r.text.strip().lower() for r in catalog.rounds]
+        if len(mapping) != 7 or len(set(incoming)) != 7 or set(incoming) != set(mapping):
+            raise ValueError("catalog prompt identity mismatch")
+        for source_index, r in enumerate(catalog.rounds):
+            rn = mapping[r.text.strip().lower()]
+            self._round(db, oid, gid, rn, r.text, str(r.round), f"/rounds/{source_index}")
             sid = db.execute(
                 "INSERT INTO answer_sets(observation_id,game_id,round_number,completeness,source_pointer) VALUES (?,?,?,'unknown',?)",
-                (oid, gid, rn, f"/rounds/{rn - 1}"),
+                (oid, gid, rn, f"/rounds/{source_index}"),
             ).lastrowid
             for index, a in enumerate(r.answers):
                 # Tier points are a documented derivation from the observed client map.
@@ -441,7 +458,7 @@ class Store:
                         TIERS.get(a.tier),
                         int(a.tier == "krillion") if a.tier in TIERS else None,
                         json.dumps(a.model_extra or {}),
-                        f"/rounds/{rn - 1}/answers/{index}",
+                        f"/rounds/{source_index}/answers/{index}",
                     ),
                 )
                 db.executemany(
