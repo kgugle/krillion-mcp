@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>io.github.kgugle.krillion-mcp.sync</string>
+  <key>ProgramArguments</key><array>
+    <string>/absolute/path/to/krillion-mcp/.venv/bin/krillion-mcp</string>
+    <string>--data-dir</string><string>/absolute/path/to/private-data</string>
+    <string>sync</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/absolute/path/to/private-data/sync.log</string>
+  <key>StandardErrorPath</key><string>/absolute/path/to/private-data/sync-error.log</string>
+</dict></plist>
